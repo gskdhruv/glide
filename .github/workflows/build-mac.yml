@@ -1,0 +1,36 @@
+name: Build Glide for Mac
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          uname -m
+
+      - name: Build Glide
+        run: bash scripts/build_app.sh
+
+      - name: Package application
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent build/Glide.app Glide-Mac.zip
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: Glide-Mac
+          path: Glide-Mac.zip
+          retention-days: 7
